@@ -1,5 +1,5 @@
 /* Newest page first, saved copy when offline. Libraries and fonts come from the cache, so change the cache name when updating /lib. */
-const C='chakkar-1',LIB=/^https:\/\/(fonts\.gstatic\.com\/|fonts\.googleapis\.com\/css)/;
+const C='chakkar-2',LIB=/^https:\/\/(fonts\.gstatic\.com\/|fonts\.googleapis\.com\/css)/;
 const LIBS=['/lib/addons/postprocessing/EffectComposer.js','/lib/addons/postprocessing/MaskPass.js','/lib/addons/postprocessing/OutputPass.js','/lib/addons/postprocessing/Pass.js','/lib/addons/postprocessing/RenderPass.js','/lib/addons/postprocessing/ShaderPass.js','/lib/addons/postprocessing/UnrealBloomPass.js','/lib/addons/shaders/CopyShader.js','/lib/addons/shaders/LuminosityHighPassShader.js','/lib/addons/shaders/OutputShader.js','/lib/addons/utils/BufferGeometryUtils.js','/lib/peerjs.min.js','/lib/three.core.min.js','/lib/three.module.min.js'];
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['/','/manifest.webmanifest','/icon-180.png','/icon-192.png','/icon-512.png',...LIBS])))});
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('chakkar-')&&n!=C).map(n=>caches.delete(n)))).then(()=>clients.claim())));
