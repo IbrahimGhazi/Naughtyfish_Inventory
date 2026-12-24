@@ -24,7 +24,13 @@ The six previews in `lib/circuits/` are captures from the game. Keep their numer
 
 ## Rendering
 
-- `art-direction.js` and `coachwork.js` build the vehicle geometry, wheel detail and paint graphics. Nearby vehicles use detailed wheels. Distant vehicles switch to a lighter mesh.
-- `districts.js` builds the six circuits' scenery. Repeated props use instanced meshes. The cable cars at Neela Pass follow race time, so they stop when a solo race is paused.
+- `art-direction.js`, `coachwork.js` and `detail.js` build the vehicle geometry, wheel detail and paint graphics. Distant vehicles share the body buffers and draw fewer fittings. Nearby wheels include drilled rotors and individual spokes.
+- `districts.js` and `terrain.js` build the scenery for six circuits. Repeated props use instanced meshes. The cable cars at Neela Pass follow race time, so they stop when a solo race is paused.
 - `velocity.js` drives camera response, peripheral streaks and exhaust effects from the existing race simulation. With reduced motion enabled before loading, dynamic field of view, boost jets, peripheral blur and camera shake are suppressed. Drift charging and boost still work.
+- `camera.js` fades rivals that block the camera and controls the light on the ground during braking and boost.
+- `instruments.js` animates the speedometer and tracks lap times from the race clock.
 - When changing the modules or circuit images, update the offline asset list as needed and bump the cache name in `sw.js`. To verify, load the game online once, reload offline and start a race.
+
+## Checks
+
+Run `node --test tests/*.test.mjs` with Node.js 22.7 or later to check camera clearance, light visibility and race timing. In a browser, also check a close pursuit with the truck on Sahil Nights, a charged drift with reduced motion enabled and the race results on a short landscape display.

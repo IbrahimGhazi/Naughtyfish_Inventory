@@ -1,3 +1,4 @@
+import {weathered} from './terrain.js';
 import * as THREE from 'three';
 const pi=Math.PI, sides=[-1,1];
 const rust='#9a4531',steel='#414f5e',brass='#f4a724',cream='#ffe7b3',ink='#132131';
@@ -118,7 +119,7 @@ export function landscape({t,cx,cz,gh,rng,add,std,T}){
     uv.push((x+z)/31,(y+2*Math.sin(z/41)+Math.cos(x/28))/27);
   }
   mesh.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
-  add(mesh,std({map:T.stone,vertexColors:true,flatShading:true}),false);
+  add(mesh,weathered(std({map:T.stone,vertexColors:true,flatShading:true}),T.rock,snow,true),false);
 }
 
 // The cabins and the cables use the same curve, in road-local coordinates.
@@ -200,6 +201,24 @@ export function streets({t,geo,Kit,T,rng,inst,mat4,std,add,glows,gh,cx,cz}){
         box(0,y+3.32,0,2.91,1.72,13,timber);
         for(const v of sides)box(v*3,y+1.78,0,7.65,.47,14.74,roof,false,-v*.623);
         box(-2,y+3.6,3.7,1.18,4,1.24,rust);
+        box(-2,y+5.68,3.7,1.54,.26,1.6,timber);
+        // A timber gable and framed shutters face oncoming drivers.
+        for(const end of sides){
+          const wall=end*6.62;
+          box(0,y-4.94,wall,10.34,.47,.35,timber);
+          box(0,y-.03,wall,10.26,.34,.26,timber);
+          box(0,y+1.4,wall,1.34,1.42,.22,cream);
+          box(0,y+1.4,end*6.75,.95,1.08,.1,'#193642');
+          for(const x of [-2.52,2.52]){
+            for(const h of [-2.48,-7.26]){
+              box(x,y+h,wall,2.66,2.67,.23,timber);
+              box(x,y+h,end*6.77,1.98,2.23,.1,'#21435a');
+              box(x,y+h,end*6.86,.135,2.26,.13,cream);
+              box(x,y+h+.32,end*6.86,2.12,.13,.13,cream);
+              box(x,y+h-1.23,end*6.86,2.87,.24,.39,roof);
+            }
+          }
+        }
       }
     }
   }
@@ -256,6 +275,45 @@ export function streets({t,geo,Kit,T,rng,inst,mat4,std,add,glows,gh,cx,cz}){
       for(const z of [-4.67,4.67])box(-d*1.75,1.33,z,.074,2.66,.074,steel);
     }
     if(shop.g.length)add(shop.geo(),std({map:T.arcades}),false);
+  }
+  if(market||sea||dock||desert){
+    const colour=market?['#0f715c','#bb262a','#edbb54']:sea?['#13ceca','#d75c76','#eac668']:dock?['#dc7633','#495b64','#f4ae44']:['#a96032','#dab681','#733d2f'];
+    const interval=dock?92:desert?112:66;
+    for(let s=23,j=0;s<t.L;s+=interval,j++){
+      const d=j%2?1:-1;
+      const {box,rod,q}=local(s,d*(w+(market?1.11:3.64)));
+      if(t.dist(q.x,q.z)[0]<w+.81)continue;
+      if(desert){
+        // Dry-stone road edge and a striped distance post.
+        for(let i=-5;i<=5;i++){
+          box(0,.11,i*1.51,1.08,1.88,1.47,colour[(i+6)%3]);
+          box(0,1.12,i*1.51,1.21,.23,1.52,'#e1b482');
+        }
+        for(let i=0;i<7;i++)box(0,1.44+i*.39,0,.36,.39,.36,i%2?ink:cream);
+      }else if(dock){
+        // Caged maintenance ladders, hazard stripes and diagonal braces.
+        for(const z of [-3,3]){
+          box(0,4.7,z,.49,10,.49,steel);
+          for(let i=0;i<8;i++)box(-.01*d,1+i*.29,z,.52,.289,.52,i%2?ink:brass);
+          rod([0,3,-z],[0,9,z],.2,steel);
+        }
+        box(0,9.61,0,2,.29,7,brass);
+        for(let i=0;i<18;i++)box(-d*.37,1+i*.511,3,.12,.079,1.14,cream);
+        for(const z of [2.5,3.5])box(-d*.37,5,z,.17,10.7,.13,steel);
+        box(0,10.82,0,.186,.142,7,cream,true);
+      }else{
+        // Bazaar carts and small beach kiosks with striped canvas canopies.
+        const tint=colour[j%3];
+        box(0,.748,0,1.27,1.18,3.31,tint);
+        box(0,1.39,0,1.38,.121,3.46,cream);
+        for(const z of [-1.53,1.53])box(0,1.91,z,.104,2.29,.104,steel);
+        for(let i=0;i<9;i++){
+          box(0,2.827,(i-4)*.427,1.92,.109,.424,i%2?tint:cream,false,d*.119);
+          box(-d*.881,2.61,(i-4)*.427,.09,.305,.423,i%2?tint:cream);
+          box(-d*.316,1.49,(i-4)*.352,.29,.1+r()*.31,.294,colour[(j+i)%3]);
+        }
+      }
+    }
   }
   if(pass||desert){
     landscape({t,cx,cz,gh,rng,add,std,T});
@@ -456,9 +514,13 @@ export function foliage(pine,rng){
     face(p,q,u,'#644536');face(q,v,u,'#6b4934');
   }
   if(pine){
-    for(let j=0;j<6;j++)for(let i=0;i<12;i++){
-      const a=i*pi/6+j*.62,y=1.6+j*1.31,w=2.75-j*.285;
-      face(radial(a,w*(i%2?.88:1),y+r()*.73),radial(a+pi/6,w*(i%2?1:.88),y+r()*.73),[0,y+3.38,0],['#143e39','#225743','#2a6450','#2b6044','#347459','#477f50'][j]);
+    // Each projecting bough folds over a ridge, with shorter tips at the crown.
+    const shades=['#153d36','#21493e','#24573f','#2a5942','#2d6748','#3c7452'];
+    for(let j=0;j<6;j++)for(let i=0;i<9;i++){
+      const a=i*2*pi/9+j*2.4,y=1.45+j*1.38,w=(2.66-j*.33)*(.92+r()*.21);
+      const left=radial(a-.45,w*.69,y+.8),tip=radial(a,w,y+r()*.53),right=radial(a+.45,w*.69,y+.9);
+      const top=[0,y+3.15,0];
+      face(left,tip,top,shades[j]);face(tip,right,top,shades[j]);
     }
   }else{
     for(let i=0;i<11;i++){

@@ -1,3 +1,4 @@
+export const lapLabel=n=>n+' '+(n===1?'lap':'laps');
 const paint=['Crimson','Tangerine','Saffron','Emerald','Lagoon','Cobalt','Pearl','Graphite'];
 const types=['Supercar','Muscle','Rally','Off-road','Rickshaw','Truck'];
 const conditions=['Rain · Night','Wet · Night','Sunset','Day','Day','Night'];
@@ -10,7 +11,7 @@ export function initMenu({$,me,VEH,TRACKS,tsvg,record,clock,choose}){
   const card=(track,i)=>{
     const best=record(i,me.l);
     return `<img src="/lib/circuits/${i}.jpg" alt="">
-      <span>${tsvg(track)}</span><small>${best?`Best · ${me.l} laps · ${clock(best)}`:conditions[i]}</small>`;
+      <span>${tsvg(track)}</span><small>${best?`Best · ${lapLabel(me.l)} · ${clock(best)}`:conditions[i]}</small>`;
   };
   function page(next){
     active=next;
@@ -60,7 +61,7 @@ export function initMenu({$,me,VEH,TRACKS,tsvg,record,clock,choose}){
     $('thumb').style.backgroundImage=`url('/lib/circuits/${me.t}.jpg')`;
     $('routeIcon').innerHTML=tsvg(track,false);
     const difficulty=$('diff').options[me.d].text;
-    $('rules').textContent=me.b?`${me.l} laps · ${me.b} bot${me.b===1?'':'s'} · ${difficulty}`:`${me.l} laps · Solo`;
+    $('rules').textContent=me.b?`${lapLabel(me.l)} · ${me.b} bot${me.b===1?'':'s'} · ${difficulty}`:`${lapLabel(me.l)} · Solo`;
   }
   return {choose,paint,refresh,open,close,escape,card};
 }

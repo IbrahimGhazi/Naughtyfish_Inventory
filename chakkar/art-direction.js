@@ -1,39 +1,3 @@
-// Shared detail meshes. All opaque parts are baked into the game's existing
-// vertex-colour batches so the number of draw calls per vehicle stays constant.
-export function wheelDetail(kit, geo, style) {
-  const {cyl, tor, box} = geo;
-  const pi = Math.PI;
-  const spokes=[5,6,8][style],finish=['#c5cbd9','#f7c57b','#969da3'][style];
-  if(style===2)for(let i=0;i<28;i++){
-    const a=i*pi/14;
-    kit.add(box(.91,.061,.145),'#15181f',0,.99*Math.cos(a),.99*Math.sin(a),a);
-  }
-  const face = (shape, colour, x) => kit.add(shape, colour, x, 0, 0, 0, 0, pi/2);
-  face(cyl(1,1,.94,36), '#111317', 0);
-  for (const side of [-1,1]) {
-    const ring = (r,t,c,x) => kit.add(tor(r,t,36),c,side*x,0,0,0,pi/2);
-    ring(.94,.06,'#14171c',.47);
-    ring(.82,.012,'#282a30',.507);
-    face(cyl(.77,.77,.04,32),'#0a0c11',side*.5);
-    face(cyl(.61,.61,.04,32),'#454852',side*.52);
-    ring(.55,.015,'#606371',.54);
-    ring(.74,.023,'#a2a8b5',.55);
-    ring(.68,.026,'#313746',.55);
-    for (let i=0;i<spokes;i++) {
-      const a=i*2*pi/spokes;
-      for (const d of (style?[0]:[-1,1])) {
-        const y=Math.cos(a+d*.19), z=Math.sin(a+d*.19);
-        kit.add(box(.064,.63,style?.119:.068),finish,side*.58,y*.42,z*.42,a+d*.27);
-        kit.add(box(.02,.58,.033),'#434a54',side*.612,y*.42,z*.42,a+d*.27);
-      }
-      kit.add(cyl(.027,.027,.04,6),'#d6d9dc',side*.62,.135*Math.cos(a),.135*Math.sin(a),0,0,pi/2);
-    }
-    face(cyl(.19,.19,.11,16),'#282932',side*.56);
-    face(cyl(.082,.082,.03,12),'#f9b438',side*.62);
-  }
-  return kit.geo();
-}
-
 export function shaheen({body, lights, tail, geo, paint, profile}) {
   const {box, cyl, tor} = geo;
   const black='#0d1016', carbon='#23262c', alloy='#a1aab2';
@@ -67,8 +31,8 @@ export function shaheen({body, lights, tail, geo, paint, profile}) {
     body.add(box(.044,.11,.30),paint,d*.882,1.103,-2.043,-.11);
     // Three separated blade lights and twin recessed exhausts.
     for(let j=0;j<3;j++) {
-      tail.add(box(.171,.037,.024),0,d*(.331+j*.197),.672+j*.011,-2.232,0,0,d*.055);
-      tail.add(box(.023,.065,.024),0,d*(.413+j*.197),.65+j*.011,-2.232,0,0,-d*.26);
+      tail.add(box(.171,.037,.024),0,d*(.331+j*.197),.672+j*.011,-2.281,0,0,d*.055);
+      tail.add(box(.023,.065,.024),0,d*(.413+j*.197),.65+j*.011,-2.281,0,0,-d*.26);
     }
     body.add(tor(.092,.018,20),alloy,d*.631,.35,-2.292);
     body.add(cyl(.086,.086,.06,20),black,d*.631,.35,-2.277,pi/2);

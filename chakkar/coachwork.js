@@ -1,3 +1,4 @@
+import {fittings} from './detail.js';
 import * as THREE from 'three';
 
 const pi=Math.PI,black='#11151e',seal='#070a11',steel='#c1ced9',gold='#ffc247',red='#c22b2a';
@@ -80,6 +81,9 @@ export function finishBody({k,b,l,a2,a,g,decals,geo,paint,car,hw,cat,loft}){
     tube.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),axis.normalize()));
     kit.add(tube,col,...p.lerp(end,.5).toArray());
   };
+  const start=b.g.length;
+  fittings({b,l,a2,a,k,paint,geo,hw,car,bar});
+  b.accents=b.g.splice(start);
   const badge=(w,y,z)=>decals.add(patch(pl(w,w*.146),.278,0),0,0,y,z,0,pi);
   const roundLamp=(x,y,z,r,lit=l)=>{
     b.add(cyl(r*1.23,r*1.23,.076,20),black,x,y,z,pi/2);
@@ -216,7 +220,7 @@ export function finishBody({k,b,l,a2,a,g,decals,geo,paint,car,hw,cat,loft}){
         b.add(box(.316,.145,.148),seal,s*.617,.627,1.989,.25,s*.2);
         l.add(box(.273,.055,.078),0,s*.625,.627,2.048,.25,s*.2);
         for(let j=0;j<2;j++)roundLamp(s*(.102+j*.203),.607,2.113,.095);
-        for(let j=0;j<2;j++)a2.add(box(.071,.246,.055),0,s*(.653+j*.088),.815,-1.981);
+        for(let j=0;j<2;j++)a2.add(box(.071,.246,.055),0,s*(.653+j*.088),.815,-2.026);
         b.add(box(.08,.446,.221),black,s*.625,1.315,-1.831,.28);
         b.add(box(.042,.21,.382),accent,s*.811,1.524,-1.914);
         for(const z of [fz,rz])b.add(box(.33,.26,.052),red,s*.799,.238,z-.463);
@@ -224,7 +228,7 @@ export function finishBody({k,b,l,a2,a,g,decals,geo,paint,car,hw,cat,loft}){
         roundLamp(s*.694,.94,2.274,.129);
         b.add(box(.095,.125,2.08),black,s*1.02,.337,-.03);
         b.add(box(.143,.325,.076),black,s*.741,.947,-2.265);
-        for(let j=0;j<3;j++)a2.add(box(.087,.051,.047),0,s*.741,.852+j*.092,-2.315);
+        for(let j=0;j<3;j++)a2.add(box(.087,.051,.047),0,s*.741,.852+j*.092,-2.335);
         for(const z of [-1.412,-.253]){
           b.add(box(.102,.217,.12),seal,s*.51,1.901,z);
           if(s===1)b.add(box(1.46,.065,.092),black,0,1.993,z);
