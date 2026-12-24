@@ -31,24 +31,27 @@ export function sightline(eye,player,c){
 // Only a partially occluding car needs temporary transparent materials.
 export function clearView(camera,player,cars){
   for(const c of cars){
-    const {o,body,wheels,jets,sh}=c.m;
+    const {o,body,wheels,jets,sh,cover,shell}=c.m;
     const alpha=sightline(camera.position,player,c);
     c.visibility=alpha;
     o.visible=alpha>.025;
+    cover.visible=o.visible&&alpha<1;
     if(!o.visible)continue;
     if(alpha<1){
+      cover.geometry=shell.geometry;
       if(!c.ghost){
-        const parts=[...body.children.filter(part=>!jets.includes(part)),...wheels.map(w=>w.children[0])];
+        const parts=[...body.children.filter(part=>part!==cover&&!jets.includes(part)),...wheels.map(w=>w.children[0])];
         c.ghost=parts.map(mesh=>{
           const original=mesh.material,fade=original.clone();
           fade.onBeforeCompile=original.onBeforeCompile;
           fade.transparent=true;
           fade.depthWrite=false;
-          return {mesh,original,fade};
+          return {mesh,original,fade,order:mesh.renderOrder};
         });
       }
       for(const {mesh,original,fade} of c.ghost){
         fade.opacity=original.opacity*alpha*alpha;
+        mesh.renderOrder=3;
         mesh.material=fade;
       }
       c.m.shell.castShadow=false;
@@ -57,7 +60,10 @@ export function clearView(camera,player,cars){
       sh.visible=false;
       for(const jet of jets)jet.visible=false;
     }else if(c.ghost){
-      for(const {mesh,original} of c.ghost)mesh.material=original;
+      for(const {mesh,original,order} of c.ghost){
+        mesh.renderOrder=order;
+        mesh.material=original;
+      }
       c.m.po.visible=!!c.m.lamps;
     }
   }

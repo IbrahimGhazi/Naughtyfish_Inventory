@@ -60,6 +60,13 @@ export function weathered(material,texture,mountain,cliff){
         float layer=seams.g*.64+broad.g*.36;
         diffuseColor.rgb*=vec3(.6,.48,.37)+f*.61+layer*vec3(.34,.47,.62);
         diffuseColor.rgb*=.8+.29*smoothstep(.18,.42,layer);
+        ${cliff?`
+          // Vertical erosion cuts across horizontal bands in the sandstone.
+          float flutes=texture2D(stoneNoise,coord*vec2(.036,.0025)+.014*seams.r).r;
+          float cracks=smoothstep(.51,.72,flutes+.16*(.5-grit.r))*smoothstep(.38,.87,slope);
+          float ledge=sin(.92*rockP.y+3.1*broad.r+1.32*f);
+          diffuseColor.rgb*=1.-.48*cracks-.17*smoothstep(.72,1.,ledge);
+        `:''}
       `}
       diffuseColor.rgb*=.64+.49*grit.r+.22*grit.b;
     `);

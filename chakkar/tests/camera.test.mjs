@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sightline,roadLight} from '../camera.js';
+import {sightline,roadLight,clearView} from '../camera.js';
 
 const player={x:0,y:0,z:0,k:5},eye={x:0,y:4,z:-8.6};
 const truck=(x,z,y=0)=>({x,y,z,k:5,h:0});
@@ -33,4 +33,26 @@ test('no light during daylight coasting, jumps, or reduced motion',()=>{
   assert.equal(roadLight(car,true,true),0);
   car.air=true;
   assert.equal(roadLight(car,true,false),0);
+});
+
+test('mask only the fading rival and restore shared paint, lights and draw order after it clears',()=>{
+  const paint={opacity:1,clone:()=>({})};
+  const shell={geometry:{},material:paint,renderOrder:0};
+  const cover={visible:false,renderOrder:2};
+  const rival=truck(1.72,-4);
+  rival.m={o:{rotation:{y:0}},body:{children:[shell,cover]},shell,cover,wheels:[],sh:{},jets:[],po:{},cs:{},lamps:true};
+  const check=()=>clearView({position:eye},player,[rival]);
+  check();
+  assert.ok(cover.visible);
+  assert.equal(cover.geometry,shell.geometry);
+  assert.ok(shell.renderOrder>cover.renderOrder);
+  assert.notEqual(shell.material,paint);
+  assert.equal(paint.opacity,1);
+  assert.equal(rival.m.po.visible,false);
+  rival.x=4;
+  check();
+  assert.equal(cover.visible,false);
+  assert.equal(shell.material,paint);
+  assert.equal(shell.renderOrder,0);
+  assert.equal(rival.m.po.visible,true);
 });

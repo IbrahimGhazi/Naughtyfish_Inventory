@@ -392,7 +392,13 @@ function carMesh(k,ci){const v=vehicleGeo(k,ci),o=new THREE.Group,body=new THREE
  }));sh.position.y=1;sh.visible=false;o.add(body,sh);const po=new THREE.Mesh(G3.pl(9,19).rotateX(-PI/2).rotateY(PI),carMats.pool??=new THREE.MeshBasicMaterial({map:T.beam,color:'#ffeccb',transparent:true,opacity:.4,blending:2,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4}));po.position.set(0,.09,11.2);po.visible=!!trk.def.night;o.add(po);
  const cs=new THREE.Mesh(G3.pl(k==5?3.65:k==4?2.67:3.42,k==5?6:k==4?4:5.8).rotateX(-PI/2),carMats.shade??=new THREE.MeshBasicMaterial({map:T.shade,color:'#000',transparent:true,opacity:.84,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));cs.position.y=.075;cs.renderOrder=1;o.add(cs);o.rotation.order='YXZ';const wake=new THREE.Mesh(G3.pl(4.4,5.1).rotateX(-PI/2),new THREE.MeshBasicMaterial({map:T.glow,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4}));
  wake.visible=false;wake.position.set(0,.09,k===4?-1.84:-2.48);wake.renderOrder=2;o.add(wake);
- return{o,body,wheels,sh,cs,po,lamps:po.visible,wake,shell,full:v.b,low:v.low,jets:thrusters(k,body)}}
+ // Draw the nearest surface first during a fade, so the far-side lamps
+ // cannot shine through the tailgate. The mask shares the paint geometry.
+ const cover=new THREE.Mesh(v.b,carMats.cover??=new THREE.MeshBasicMaterial({
+   colorWrite:false,transparent:true,depthWrite:true,blending:THREE.NoBlending
+ }));
+ cover.visible=false;cover.renderOrder=2;body.add(cover);
+ return{o,body,wheels,sh,cs,po,lamps:po.visible,wake,shell,cover,full:v.b,low:v.low,jets:thrusters(k,body)}}
 /* ---------- track ---------- */
 class Track{constructor(def){this.def=def;const k=def.k,cv=new THREE.CatmullRomCurve3(def.pts.map(p=>V(p[0]*k,p[2]||0,p[1]*k)),true,'centripetal');cv.arcLengthDivisions=1500;
   const L=cv.getLength(),N=this.N=Math.round(L/4),P=cv.getSpacedPoints(N);this.L=L;this.ds=L/N;this.hw=def.hw;this.wall=def.hw+3;
@@ -919,7 +925,10 @@ const menu=initMenu({$,me,VEH,TRACKS,tsvg,record,clock,choose:i=>{
  me.k=i;orbit=0;save();preview();menuUI()
 }});
 function menuUI(){menu.refresh();const v=VEH[me.k];btns($('vehs'),VEH,me.k,q=>q.n,menu.choose);$('cols').innerHTML=COL.map((c,i)=>`<button style="background:${c}" aria-label="${menu.paint[i]}" aria-pressed="${i==me.c}" data-i="${i}"></button>`).join('');
- $('stats').innerHTML=[['Speed',(v.top-48)/8],['Launch',(v.acc-20)/14],['Turning',(v.turn-1.6)/.75],['Weight',v.m/1.75]].map(([n,x])=>`<span>${n}</span><i><b style="width:${clamp(x,0,1)*100}%"></b></i>`).join('');trackBtns($('tracks'),me.t);$('gfx').textContent='Graphics: '+['automatic','best looking','smoothest'][me.q|0];$('laps').value=me.l;$('bots').value=me.b;$('diff').value=me.d;ctlUI()}
+ $('stats').innerHTML=[['Speed',(v.top-48)/8],['Launch',(v.acc-20)/14],['Turning',(v.turn-1.6)/.75],['Weight',v.m/1.75]].map(([n,x])=>`<span>${n}</span><i><b style="width:${clamp(x,0,1)*100}%"></b></i>`).join('');const routes=$('tracks');
+ if(!routes.childElementCount)trackBtns(routes,me.t);
+ else [...routes.children].forEach((btn,i)=>btn.setAttribute('aria-pressed',i===me.t));
+ $('gfx').textContent='Graphics: '+['automatic','best looking','smoothest'][me.q|0];$('laps').value=me.l;$('bots').value=me.b;$('diff').value=me.d;ctlUI()}
 function ctlUI(){document.body.classList.toggle('tilt',!!me.tilt);for(const i of['ctl1','ctl2'])$(i).hidden=!touch||inClaude;for(const b of document.querySelectorAll('[data-steer]'))b.setAttribute('aria-pressed',+b.dataset.steer==(me.tilt?1:0));for(const e of document.querySelectorAll('[data-sens]'))e.value=(me.tilt?me.ts:me.ss)*100;for(const b of document.querySelectorAll('[data-centre]'))b.hidden=!me.tilt}
 $('cols').onclick=e=>{const b=e.target.closest('button');if(b){me.c=+b.dataset.i;save();preview();menuUI()}};
 function lobbyUI(){lobbyDirty=false;const s=Net.host?[me.t,me.l,me.b,me.d]:Net.set||[me.t,me.l,me.b,me.d];$('lt').textContent=Net.host?'Your race':'You’re in';$('code').textContent=Net.code;const busy=!Net.host&&Net.peers.get(Net.hid)?.raw?.ph=='race';

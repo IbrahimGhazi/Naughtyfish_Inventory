@@ -8,11 +8,12 @@ export function initMenu({$,me,VEH,TRACKS,tsvg,record,clock,choose}){
   const buttons=document.querySelectorAll('[data-page]');
   const sheet=$('sheet');
   let trigger, active='race';
-  const card=(track,i)=>{
+  function caption(i){
     const best=record(i,me.l);
-    return `<img src="/lib/circuits/${i}.jpg" alt="">
-      <span>${tsvg(track)}</span><small>${best?`Best · ${lapLabel(me.l)} · ${clock(best)}`:conditions[i]}</small>`;
-  };
+    return best?`Best · ${lapLabel(me.l)} · ${clock(best)}`:conditions[i];
+  }
+  const card=(track,i)=>`<img src="/lib/circuits/${i}.jpg" alt="">
+      <span>${tsvg(track)}</span><small>${caption(i)}</small>`;
   function page(next){
     active=next;
     buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.page===next));
@@ -23,7 +24,8 @@ export function initMenu({$,me,VEH,TRACKS,tsvg,record,clock,choose}){
   function open(key){
     if(sheet.hidden)trigger=document.activeElement;
     if(key==='circuit'){
-      [...$('tracks').children].forEach((btn,i)=>btn.innerHTML=card(TRACKS[i],i));
+      // Keep decoded previews in place when only the lap record changes.
+      [...$('tracks').children].forEach((btn,i)=>btn.querySelector('small').textContent=caption(i));
     }
     for(const name in panes)$(name+'Pane').hidden=name!==key;
     $('sheetTitle').textContent=panes[key];
