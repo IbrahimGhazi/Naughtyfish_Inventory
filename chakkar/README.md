@@ -18,6 +18,8 @@ The page uses ES modules and absolute asset paths, so it needs an HTTP server wi
 - Select the circuit tile to change tracks. Race Setup changes the lap count, bot count and difficulty.
 - Personal bests are stored locally for each circuit and lap count. Results from different vehicles and opponents share the same record.
 - Use the gear for driver name, controls, audio, graphics and help. Multiplayer opens the hosting and invite controls.
+- Turn on **Show FPS** in settings or the pause menu to see the recent frame rate during a race. Automatic graphics reduces rendering work when frames consistently run late.
+- Leaving the app or losing the graphics context pauses a solo race. Once the picture returns, tap **Keep racing** to resume. If the browser cannot restore graphics, **Reload to menu** ends the race. Online opponents keep racing during interruptions.
 
 The Barlow Condensed fonts are distributed under the SIL Open Font License in `lib/type/Barlow-LICENSE.txt`.
 The six previews in `lib/circuits/` are captures from the game. Keep their numeric order aligned with TRACKS.
@@ -34,3 +36,5 @@ The six previews in `lib/circuits/` are captures from the game. Keep their numer
 ## Checks
 
 Run `node --test tests/*.test.mjs` with Node.js 22.7 or later to check camera clearance, light visibility and race timing. In a browser, also check a close pursuit with the truck on Sahil Nights, a charged drift with reduced motion enabled and the race results on a short landscape display.
+
+With the local preview running and Playwright and its WebKit browser installed, run `node tests/standalone.mjs`. It simulates a Home Screen launch at phone and tablet sizes, rotates the viewport, sends page lifecycle events and forces two WebGL interruptions per race. It checks that the race stays paused until you resume and that the restored scene has visible detail. Use a physical device for sustained frame rates and OS memory pressure.

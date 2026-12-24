@@ -27,11 +27,27 @@ export function sightline(eye,player,c){
   return Math.max(horizontal,vertical,clear);
 }
 
+// The countdown prepares one of each variant. Other drivers share the
+// compiled programs but keep independent opacity when they pass the camera.
+export function fadeParts(c){
+  if(c.ghost)return c.ghost;
+  const {body,wheels,jets,cover}=c.m;
+  const parts=[...body.children.filter(part=>part!==cover&&!jets.includes(part)),...wheels.map(w=>w.children[0])];
+  c.ghost=parts.map(mesh=>{
+    const original=mesh.material,fade=original.clone();
+    fade.onBeforeCompile=original.onBeforeCompile;
+    fade.transparent=true;
+    fade.depthWrite=false;
+    return {mesh,original,fade,order:mesh.renderOrder};
+  });
+  return c.ghost;
+}
+
 // Shared paint must stay opaque on the player and all other drivers.
 // Only a partially occluding car needs temporary transparent materials.
 export function clearView(camera,player,cars){
   for(const c of cars){
-    const {o,body,wheels,jets,sh,cover,shell}=c.m;
+    const {o,jets,sh,cover,shell}=c.m;
     const alpha=sightline(camera.position,player,c);
     c.visibility=alpha;
     o.visible=alpha>.025;
@@ -39,16 +55,7 @@ export function clearView(camera,player,cars){
     if(!o.visible)continue;
     if(alpha<1){
       cover.geometry=shell.geometry;
-      if(!c.ghost){
-        const parts=[...body.children.filter(part=>part!==cover&&!jets.includes(part)),...wheels.map(w=>w.children[0])];
-        c.ghost=parts.map(mesh=>{
-          const original=mesh.material,fade=original.clone();
-          fade.onBeforeCompile=original.onBeforeCompile;
-          fade.transparent=true;
-          fade.depthWrite=false;
-          return {mesh,original,fade,order:mesh.renderOrder};
-        });
-      }
+      fadeParts(c);
       for(const {mesh,original,fade} of c.ghost){
         fade.opacity=original.opacity*alpha*alpha;
         mesh.renderOrder=3;

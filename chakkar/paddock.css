@@ -439,3 +439,31 @@ body:has(#menu:not([hidden])) #c:active{cursor:grabbing}
  .touch #items .slot{width:47px;height:47px}
  .touch #items .slot+.slot{width:40px;height:40px}
 }
+
+/* Keep display recovery outside WebGL so it works with a lost context. */
+#displayNotice{position:fixed;inset:0;z-index:500;display:grid;place-items:center;background:#080e19f7;text-align:center;padding:24px}
+#displayNotice>div{border-top:3px solid var(--gold);padding:24px 8px;max-width:min(440px,96vw)}
+#displayNotice h2{margin:0 0 8px}
+#displayNotice p{margin:0 0 18px;color:#d6deeb}
+#fps{font:600 14px/1.1 var(--face);letter-spacing:.06em;color:var(--gold);text-shadow:0 1px 4px #000}
+.touch #fps{font-size:12px}
+#fpsToggle[aria-pressed=true],#pauseFps[aria-pressed=true]{box-shadow:inset 3px 0 var(--gold)}
+#hud:has(~ #pause:not([hidden])),#touch:has(~ #pause:not([hidden])){visibility:hidden}
+#pause .stack{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#pause #ctl2,#resume{grid-column:1/-1}
+#pause .stack>button:not(#resume){padding:6px 3px;font-size:16px}
+#pause #pnote:empty{display:none}
+@media(max-height:490px) and (orientation:landscape){
+ #pause,#sheet .dlg:has(#settingsPane:not([hidden])){padding:12px 18px}
+ #pause h2,#sheet .dlg:has(#settingsPane:not([hidden])) h2{margin:0 0 5px;font-size:24px}
+ #pause .stack,#settingsPane .stack{margin:6px 0 0;gap:6px}
+ #pause .note{margin:0 0 5px;font-size:14px}
+ #pause .ctl,#settingsPane .ctl{margin:0;gap:3px}
+ #pause button,#settingsPane button{min-height:35px;padding:4px 6px}
+ #pause .ctl>.lab,#settingsPane .ctl>.lab{display:none}
+ #pause .row,#settingsPane .row{margin:0}
+ #pause .sens,#settingsPane .sens{margin:0}
+ #settingsPane .stack{grid-template-columns:1fr 1fr}
+ #settingsPane .done{margin-top:6px}
+}
+#pause::before,#sheet .dlg:has(#settingsPane:not([hidden]))::before{margin-inline:0}
