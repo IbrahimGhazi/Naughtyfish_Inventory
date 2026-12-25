@@ -816,17 +816,18 @@ function play(n,v=1){if(!Snd.x||v<.03)return;const S=Snd;({pick(){S.tone(660,680
 const snd=(c,n)=>play(n,c==G.me?1:G.me?clamp(1-Math.hypot(c.x-G.me.x,c.z-G.me.z)/90,0,1)*.6:0);
 let shk=0;const shake=(c,v)=>{if(c==G.me&&!calm)shk=Math.max(shk,v)};
 /* ---------- voice chat: direct calls between every pair, relayed as small clips where a direct call is blocked ---------- */
-const session=()=>{try{if(navigator.audioSession)navigator.audioSession.type=Vo.on?'play-and-record':'playback'}catch{}};
+/* Safari refuses the microphone while the session is 'playback', so switch before asking for it. */
+const session=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t||(Vo.on||Vo.wait?'play-and-record':'playback')}catch{}};
 const WK=`registerProcessor('cap',class extends AudioWorkletProcessor{constructor(){super();this.a=0;this.n=0;this.p=0;this.b=new Int8Array(2400);this.i=0;this.e=0}process(q){const c=q[0]&&q[0][0];if(!c)return true;const st=12000/sampleRate;for(const v of c){this.a+=v;this.n++;this.p+=st;if(this.p>=1){this.p-=1;const x=Math.max(-1,Math.min(1,this.a/this.n));this.a=this.n=0;this.e+=x*x;this.b[this.i++]=Math.round(Math.sign(x)*Math.log(1+255*Math.abs(x))/5.545*127);if(this.i==2400){this.port.postMessage({b:this.b.slice(),r:Math.sqrt(this.e/2400)});this.i=this.e=0}}}return true}})`;
 const Vo={on:false,mute:false,talk:0,st:null,calls:new Map,rx:new Map,vr:0,node:null,
  busy(){if(!this.on)return false;for(const p of Net.peers.values())if(p.v==3)return true;return false},
  flag(){return this.on?this.mute?1:this.talk?3:2:0},
  async join(){if(this.on||this.wait)return;if(!navigator.mediaDevices?.getUserMedia){this.say('This browser cannot use the microphone. Open the game in Safari or Chrome.');return}
-  this.wait=true;this.ui();Snd.start();try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});if(!Net.t){st.getTracks().forEach(t=>t.stop());return}
+  this.wait=true;this.ui();session();Snd.start();try{let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){if(['NotAllowedError','NotFoundError'].includes(e?.name))throw e;console.warn('mic retry',e);session('auto');st=await navigator.mediaDevices.getUserMedia({audio:true})}if(!Net.t){st.getTracks().forEach(t=>t.stop());return}
    this.st=st;this.on=true;this.mute=false;session();Snd.start();Net.t.vsub?.(true);const x=Snd.x;
    try{if(!this.mod){const u=URL.createObjectURL(new Blob([WK],{type:'text/javascript'}));await x.audioWorklet.addModule(u);this.mod=1}if(this.st==st){this.src=x.createMediaStreamSource(st);this.node=new AudioWorkletNode(x,'cap');const z=x.createGain();z.gain.value=0;this.src.connect(this.node);this.node.connect(z);z.connect(x.destination);this.node.port.onmessage=e=>this.clip(e.data)}}catch(e){console.warn('voice level',e)}
    st.getAudioTracks()[0].onended=()=>this.st==st&&this.stop()}
-  catch(e){this.say(e?.name=='NotAllowedError'?'Microphone is blocked. Allow it for this site in your browser settings, then try again.':'Could not start the microphone.')}finally{this.wait=false;this.ui();lobbyDirty=true}},
+  catch(e){this.say(e?.name=='NotAllowedError'?'Microphone is blocked. Allow it for this site in your browser settings, then try again.':e?.name=='NotFoundError'?'No microphone found on this device.':`Could not start the microphone. Close any call or app using it, then try again. (${e?.name||'unknown'})`)}finally{this.wait=false;session();this.ui();lobbyDirty=true}},
  say(m){racing()?feed(m):$('lnote').textContent=m;this.hold=performance.now()+6000},
  stop(){if(!this.on)return;this.on=false;this.talk=this.vr=0;this.st?.getTracks().forEach(t=>t.stop());this.st=null;try{this.src?.disconnect();this.node?.disconnect()}catch{}this.node=this.src=null;for(const i of[...this.calls.keys()])this.end(i);this.rx.clear();Net.t?.vsub?.(false);session();Snd.vol();this.ui()},
  toggle(){if(!this.on)return this.join();this.mute=!this.mute;this.st.getAudioTracks().forEach(t=>t.enabled=!this.mute);if(this.mute)this.talk=0;this.ui();lobbyDirty=true},
